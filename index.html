@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BedrijfsSuite</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070f;
+  --surface: #0e0e1c;
+  --surface2: #14142a;
+  --surface3: #1c1c36;
+  --border: #26263e;
+  --accent: #5b4fe9;
+  --accent-glow: #5b4fe918;
+  --accent2: #00bfb3;
+  --accent4: #f5b731;
+  --text: #ecebff;
+  --muted: #63638a;
+  --green: #00c48c;
+  --red: #f04f5a;
+  --orange: #f08042;
+  --radius: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;overflow:hidden;height:100vh;}
+
+#sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;height:100vh;overflow-y:auto;}
+.sidebar-logo{padding:22px 18px 14px;border-bottom:1px solid var(--border);}
+.sidebar-logo h1{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.5px;}
+.sidebar-logo h1 span{color:var(--accent);}
+.store-badge{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:5px;background:var(--surface2);padding:3px 8px;border:1px solid var(--border);display:inline-block;border-radius:4px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nav-section{font-size:9px;letter-spacing:2px;color:var(--border);padding:14px 18px 3px;font-family:'DM Mono',monospace;text-transform:uppercase;}
+.nav-item{padding:9px 18px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px;cursor:pointer;transition:all 0.13s;border-left:2px solid transparent;user-select:none;}
+.nav-item:hover{color:var(--text);background:var(--surface2);}
+.nav-item.active{color:var(--text);background:var(--accent-glow);border-left-color:var(--accent);}
+.nav-item .icon{font-size:14px;width:18px;text-align:center;}
+.sidebar-footer{margin-top:auto;padding:14px 18px;border-top:1px solid var(--border);}
+.user-info{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;}
+.user-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;}
+
+#main{flex:1;height:100vh;overflow-y:auto;display:flex;flex-direction:column;min-width:0;}
+.topbar{padding:14px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);position:sticky;top:0;z-index:10;gap:12px;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;flex-shrink:0;}
+.page{padding:28px;display:none;}
+.page.active{display:block;}
+
+.btn{padding:8px 15px;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;border:none;cursor:pointer;border-radius:var(--radius);transition:all 0.13s;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#4a3fd4;}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:#f04f5a14;color:var(--red);border:1px solid #f04f5a30;}
+.btn-danger:hover{background:var(--red);color:#fff;}
+.btn-success{background:var(--green);color:#000;font-weight:600;}
+.btn-sm{padding:5px 10px;font-size:11px;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.stat-label{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:7px;}
+.stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;}
+.stat-delta{font-size:11px;margin-top:5px;color:var(--muted);}
+.stat-delta.up{color:var(--green);}
+.stat-delta.down{color:var(--red);}
+
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:9px 13px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+td{padding:11px 13px;border-bottom:1px solid #ffffff05;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#ffffff02;}
+.empty-state{text-align:center;padding:44px;color:var(--muted);font-size:13px;}
+
+.badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:10px;font-family:'DM Mono',monospace;font-weight:500;}
+.badge-pending{background:#f5b73118;color:var(--accent4);border:1px solid #f5b73130;}
+.badge-ready{background:#5b4fe918;color:#9b8fff;border:1px solid #5b4fe930;}
+.badge-done{background:#00c48c18;color:var(--green);border:1px solid #00c48c30;}
+.badge-cancelled{background:#f04f5a18;color:var(--red);border:1px solid #f04f5a30;}
+.badge-low{background:#f04f5a18;color:var(--red);border:1px solid #f04f5a30;}
+.badge-ok{background:#00c48c18;color:var(--green);border:1px solid #00c48c30;}
+
+.form-grid{display:grid;gap:13px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:1px;text-transform:uppercase;}
+.form-group input,.form-group select,.form-group textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 11px;font-size:13px;font-family:'DM Sans',sans-serif;border-radius:var(--radius);outline:none;transition:border-color 0.13s;width:100%;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);}
+.form-group textarea{resize:vertical;min-height:80px;}
+select option{background:var(--surface2);}
+
+.modal-backdrop{display:none;position:fixed;inset:0;background:#00000088;z-index:100;align-items:center;justify-content:center;padding:20px;}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;width:100%;max-width:500px;max-height:88vh;overflow-y:auto;}
+.modal h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:18px;}
+.modal-footer{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+
+.chart-bars{display:flex;align-items:flex-end;gap:5px;height:110px;padding:4px 0;}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;}
+.chart-bar{width:100%;border-radius:3px 3px 0 0;background:var(--accent);opacity:0.75;min-height:2px;}
+.chart-bar.today{background:var(--accent2);opacity:1;}
+.chart-lbl{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+.progress-wrap{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;}
+
+.kassa-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px;}
+.kassa-cell{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:11px 8px;text-align:center;}
+.kassa-cell .k-icon{font-size:16px;margin-bottom:3px;}
+.kassa-cell .k-denom{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:5px;}
+.kassa-cell input{width:100%;background:var(--surface3);border:1px solid var(--border);color:var(--accent4);padding:5px 4px;font-size:15px;font-family:'Syne',sans-serif;font-weight:700;text-align:center;border-radius:5px;outline:none;}
+.kassa-result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.kassa-result-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;}
+.kassa-result-card .r-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+.kassa-result-card .r-lbl{font-size:10px;color:var(--muted);margin-top:3px;font-family:'DM Mono',monospace;}
+
+.receipt{background:#f2ece0;color:#1a1a1a;font-family:'DM Mono',monospace;font-size:11px;padding:20px;line-height:1.9;max-width:250px;box-shadow:0 8px 32px #00000060;}
+.receipt-title{text-align:center;font-size:13px;font-weight:500;border-bottom:1px dashed #aaa;padding-bottom:8px;margin-bottom:8px;}
+.receipt-row{display:flex;justify-content:space-between;gap:8px;}
+.receipt-total{border-top:1px dashed #aaa;padding-top:8px;margin-top:8px;font-weight:600;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.gap{margin-bottom:18px;}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.store-sel{padding:7px 11px;font-size:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);outline:none;font-family:'DM Sans',sans-serif;}
+.store-sel:focus{border-color:var(--accent);}
+.notif{position:fixed;bottom:22px;right:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 18px;font-size:13px;z-index:999;transform:translateX(140%);transition:transform 0.28s cubic-bezier(.16,1,.3,1);max-width:300px;box-shadow:0 8px 24px #00000060;}
+.notif.show{transform:translateX(0);}
+.notif.success{border-color:var(--green);}
+.notif.error{border-color:var(--red);}
+.action-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Bedrijfs<span>Suite</span></h1>
+    <div class="store-badge" id="store-badge">Geen winkel gekozen</div>
+  </div>
+  <div class="nav-section">Overzicht</div>
+  <div class="nav-item active" onclick="nav('dashboard')"><span class="icon">📊</span>Dashboard</div>
+  <div class="nav-section">Dagelijks</div>
+  <div class="nav-item" onclick="nav('orders')"><span class="icon">📦</span>Orders</div>
+  <div class="nav-item" onclick="nav('verkoop')"><span class="icon">🛒</span>Verkoop</div>
+  <div class="nav-item" onclick="nav('kassa')"><span class="icon">💰</span>Kassateller</div>
+  <div class="nav-section">Productie</div>
+  <div class="nav-item" onclick="nav('productie')"><span class="icon">🏭</span>Productie</div>
+  <div class="nav-item" onclick="nav('voorraad')"><span class="icon">📋</span>Voorraad</div>
+  <div class="nav-section">Zakelijk</div>
+  <div class="nav-item" onclick="nav('b2b')"><span class="icon">🤝</span>B2B Klanten</div>
+  <div class="nav-section">Beheer</div>
+  <div class="nav-item" onclick="nav('winkels')"><span class="icon">🏪</span>Winkels</div>
+  <div class="sidebar-footer">
+    <div class="user-info"><div class="user-dot"></div><span id="sidebar-user">BedrijfsSuite</span></div>
+  </div>
+</div>
+
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <select class="store-sel" id="store-selector" onchange="switchStore()">
+      <option value="">— Kies winkel —</option>
+    </select>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">Omzet vandaag</div><div class="stat-val" id="d-today">€0,00</div><div class="stat-delta up">Contant + pin</div></div>
+      <div class="stat-card"><div class="stat-label">Orders (7 dagen)</div><div class="stat-val" id="d-orders">0</div><div class="stat-delta">totaal open + afgerond</div></div>
+      <div class="stat-card"><div class="stat-label">Producten laag</div><div class="stat-val" id="d-low">0</div><div class="stat-delta down">Controleer voorraad</div></div>
+      <div class="stat-card"><div class="stat-label">Actieve winkel</div><div class="stat-val" style="font-size:15px;margin-top:4px;" id="d-store">—</div><div class="stat-delta" id="d-store-sub"></div></div>
+    </div>
+    <div class="two-col gap">
+      <div class="card"><div class="card-title">Omzet — afgelopen 7 dagen</div><div class="chart-bars" id="d-chart"></div></div>
+      <div class="card"><div class="card-title">Recente orders</div><div id="d-recent"></div></div>
+    </div>
+    <div class="card"><div class="card-title">Alle winkels — omzetoverzicht</div><div id="d-all-stores"></div></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <div class="action-bar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm ofilter active" onclick="setOF('all',this)">Alle</button>
+        <button class="btn btn-secondary btn-sm ofilter" onclick="setOF('pending',this)">In behandeling</button>
+        <button class="btn btn-secondary btn-sm ofilter" onclick="setOF('ready',this)">Klaar</button>
+        <button class="btn btn-secondary btn-sm ofilter" onclick="setOF('done',this)">Afgerond</button>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('m-order')">+ Nieuwe order</button>
+    </div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Klant</th><th>Producten</th><th>Bedrag</th><th>Status</th><th>Datum</th><th>Acties</th></tr></thead>
+      <tbody id="orders-body"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- VERKOOP -->
+  <div class="page" id="page-verkoop">
+    <div class="two-col gap">
+      <div class="card">
+        <div class="card-title">Verkoop registreren</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Product</label><select id="vk-prod" onchange="vkPrijsUpdate()"><option value="">— Kies —</option></select></div>
+          <div class="form-row">
+            <div class="form-group"><label>Aantal</label><input type="number" id="vk-aantal" value="1" min="1" oninput="vkTotalUpdate()"></div>
+            <div class="form-group"><label>Standaardprijs (€)</label><input type="number" id="vk-standaard" step="0.01" placeholder="0.00" readonly style="opacity:.5;"></div>
+          </div>
+          <div class="form-group">
+            <label>Kortingsprijs (€) <span id="vk-korting-lbl" style="color:var(--green);font-size:10px;margin-left:4px;"></span></label>
+            <input type="number" id="vk-prijs" step="0.01" placeholder="Zelfde als standaard" oninput="vkTotalUpdate()">
+          </div>
+          <div class="form-group"><label>Betaalmethode</label><select id="vk-betaal"><option>Contant</option><option>Pin</option><option>Rekening</option></select></div>
+          <div style="background:var(--surface2);border:1px solid var(--border);padding:13px;border-radius:var(--radius);display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:13px;">Totaal</span>
+            <div style="text-align:right;">
+              <div id="vk-origineel" style="font-size:11px;color:var(--muted);text-decoration:line-through;display:none;"></div>
+              <span style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;" id="vk-total">€0,00</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="registreerVerkoop()">✓ Registreer</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Vandaag</div>
+        <div id="vk-today"></div>
+        <div class="divider"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:var(--muted);font-size:13px;">Totaal vandaag</span>
+          <span style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--green);" id="vk-daytotal">€0,00</span>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">Geschiedenis</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Datum</th><th>Product</th><th>Aantal</th><th>Standaard</th><th>Kortingsprijs</th><th>Korting</th><th>Totaal</th><th>Betaling</th></tr></thead>
+        <tbody id="vk-body"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- KASSA -->
+  <div class="page" id="page-kassa">
+    <div class="two-col gap">
+      <div class="card">
+        <div class="card-title">Kassa tellen</div>
+        <div class="kassa-grid" id="kassa-grid"></div>
+        <div class="kassa-result" style="grid-template-columns:1fr 1fr 1fr 1fr;">
+          <div class="kassa-result-card"><div class="r-val" id="k-geteld">€0,00</div><div class="r-lbl">Geteld nu</div></div>
+          <div class="kassa-result-card"><div class="r-val" id="k-verwacht">€0,00</div><div class="r-lbl">Verwacht</div></div>
+          <div class="kassa-result-card"><div class="r-val" id="k-diff">€0,00</div><div class="r-lbl">Verschil</div></div>
+          <div class="kassa-result-card" style="border-color:var(--accent);"><div class="r-val" id="k-totaal" style="color:var(--accent);">€0,00</div><div class="r-lbl">Totaal in kassa</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="kassaReset()">Reset</button>
+          <button class="btn btn-primary" onclick="kassaOpslaan()">Opslaan</button>
+          <button class="btn btn-danger btn-sm" onclick="kassaLegen()" style="margin-left:auto;">🗑 Legen</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-title">Kassahistorie</div><div id="kassa-hist"></div></div>
+    </div>
+  </div>
+
+  <!-- PRODUCTIE -->
+  <div class="page" id="page-productie">
+    <div class="two-col gap">
+      <div class="card">
+        <div class="card-title">Productie registreren</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Product</label><select id="pr-prod"><option value="">— Kies —</option></select></div>
+          <div class="form-group"><label>Aantal stuks</label><input type="number" id="pr-aantal" value="1" min="1"></div>
+          <div class="form-group"><label>Notitie</label><input type="text" id="pr-notitie" placeholder="optioneel"></div>
+          <button class="btn btn-primary" onclick="registreerProductie()">+ Toevoegen</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-title">Vandaag geproduceerd</div><div id="pr-today"></div></div>
+    </div>
+    <div class="card"><div class="card-title">Geschiedenis</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Datum</th><th>Product</th><th>Aantal</th><th>Notitie</th></tr></thead>
+        <tbody id="pr-body"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- VOORRAAD -->
+  <div class="page" id="page-voorraad">
+    <div class="action-bar"><div></div><button class="btn btn-primary" onclick="openModal('m-product')">+ Nieuw product</button></div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>Product</th><th>Categorie</th><th>Voorraad</th><th>Drempel</th><th>Inkoop</th><th>Verkoop</th><th>Marge</th><th>Status</th><th>Acties</th></tr></thead>
+      <tbody id="vrd-body"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- B2B -->
+  <div class="page" id="page-b2b">
+    <div class="action-bar"><div></div><button class="btn btn-primary" onclick="openModal('m-b2b')">+ Nieuwe klant</button></div>
+    <div class="card gap"><div class="table-wrap"><table>
+      <thead><tr><th>Bedrijf</th><th>KVK</th><th>Contact</th><th>Email</th><th>Type</th><th>YTD omzet</th><th>Acties</th></tr></thead>
+      <tbody id="b2b-body"></tbody>
+    </table></div></div>
+    <div class="card">
+      <div class="card-title">B2B Orders <button class="btn btn-secondary btn-sm" onclick="openModal('m-b2border')" style="font-size:11px;">+ Order</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Klant</th><th>Producten</th><th>Bedrag</th><th>Status</th><th>Datum</th></tr></thead>
+        <tbody id="b2border-body"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- WINKELS -->
+  <div class="page" id="page-winkels">
+    <div class="action-bar"><div></div><button class="btn btn-primary" onclick="openModal('m-winkel')">+ Nieuwe winkel</button></div>
+    <div id="winkels-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;"></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="m-order">
+  <div class="modal"><h3>Nieuwe Order</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Klantnaam</label><input type="text" id="o-klant" placeholder="Jan Bakker"></div>
+      <div id="o-items"></div>
+      <button class="btn btn-secondary btn-sm" onclick="addOrderItem()" style="width:fit-content;">+ Product toevoegen</button>
+      <div class="form-group"><label>Notitie</label><input type="text" id="o-notitie" placeholder="optioneel"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('m-order')">Annuleren</button>
+      <button class="btn btn-primary" onclick="slaOrderOp()">Aanmaken</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-product">
+  <div class="modal"><h3>Nieuw Product</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Naam</label><input type="text" id="p-naam" placeholder="Croissant"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Categorie</label><input type="text" id="p-cat" placeholder="Gebak"></div>
+        <div class="form-group"><label>Eenheid</label><select id="p-eenheid"><option>stuks</option><option>kg</option><option>gram</option><option>liter</option><option>ml</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Beginvoorraad</label><input type="number" id="p-stock" value="0" min="0"></div>
+        <div class="form-group"><label>Min. drempel (melding)</label><input type="number" id="p-drempel" value="5" min="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Inkoopprijs (€)</label><input type="number" id="p-inkoop" step="0.01" value="0" placeholder="0.00"></div>
+        <div class="form-group"><label>Verkoopprijs (€)</label><input type="number" id="p-prijs" step="0.01" value="0" placeholder="0.00"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('m-product')">Annuleren</button>
+      <button class="btn btn-primary" onclick="slaProductOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-winkel">
+  <div class="modal"><h3>Nieuwe Winkel</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Naam</label><input type="text" id="w-naam" placeholder="Bakkerij Centrum"></div>
+      <div class="form-group"><label>Adres</label><input type="text" id="w-adres" placeholder="Dorpstraat 14, Antwerpen"></div>
+      <div class="form-group"><label>Omschrijving</label><input type="text" id="w-omschr" placeholder="optioneel"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('m-winkel')">Annuleren</button>
+      <button class="btn btn-primary" onclick="slaWinkelOp()">Aanmaken</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-b2b">
+  <div class="modal"><h3>Nieuwe B2B Klant</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Bedrijfsnaam</label><input type="text" id="b-naam" placeholder="Horeca BV"></div>
+      <div class="form-row">
+        <div class="form-group"><label>KVK-nummer</label><input type="text" id="b-kvk" placeholder="12345678"></div>
+        <div class="form-group"><label>Type</label><select id="b-type"><option>Horeca</option><option>Groothandel</option><option>Fabriek</option><option>Retail</option><option>Overig</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Contactpersoon</label><input type="text" id="b-contact" placeholder="Pieter Visser"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="b-email" placeholder="info@bedrijf.nl"></div>
+      </div>
+      <div class="form-group"><label>Telefoon</label><input type="text" id="b-tel" placeholder="+32 ..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('m-b2b')">Annuleren</button>
+      <button class="btn btn-primary" onclick="slaB2BOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-b2border">
+  <div class="modal"><h3>Nieuwe B2B Order</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Klant</label><select id="b2bo-klant"></select></div>
+      <div class="form-group"><label>Producten omschrijving</label><textarea id="b2bo-prod" placeholder="bijv. 200× Brood, 150× Croissant"></textarea></div>
+      <div class="form-group"><label>Bedrag (€)</label><input type="number" id="b2bo-bedrag" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Status</label><select id="b2bo-status"><option value="pending">In behandeling</option><option value="ready">Klaar</option><option value="done">Afgerond</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('m-b2border')">Annuleren</button>
+      <button class="btn btn-primary" onclick="slaB2BOrderOp()">Aanmaken</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-bonnetje">
+  <div class="modal" style="max-width:310px;"><h3>🧾 Bonnetje</h3>
+    <div id="bonnetje-wrap" style="display:flex;justify-content:center;margin:16px 0;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('m-bonnetje')">Sluiten</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Afdrukken</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="m-vrd-edit">
+  <div class="modal"><h3>Voorraad aanpassen</h3>
+    <input type="hidden" id="ve-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Product</label><input type="text" id="ve-naam" readonly style="opacity:.5;"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Huidige voorraad</label><input type="number" id="ve-huidig" readonly style="opacity:.5;"></div>
+        <div class="form-group"><label>Nieuwe voorraad</label><input type="number" id="ve-nieuw" min="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('m-vrd-edit')">Annuleren</button>
+      <button class="btn btn-primary" onclick="slaVrdOp()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+const KEY='bs3';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){return fresh();}}
+function fresh(){return{store:null,winkels:[],products:[],orders:[],verkopen:[],productie:[],b2bKlanten:[],b2bOrders:[],kassaHist:[]};}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+let S=load();
+
+const titles={dashboard:'Dashboard',orders:'Orders',verkoop:'Verkoop',kassa:'Kassateller',productie:'Productie',voorraad:'Voorraad',b2b:'B2B Klanten',winkels:'Winkels'};
+function nav(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(x=>{if(x.getAttribute('onclick')?.includes("'"+p+"'"))x.classList.add('active');});
+  document.getElementById('topbar-title').textContent=titles[p]||p;
+  ({dashboard:rDash,orders:rOrders,verkoop:rVerkoop,kassa:rKassa,productie:rProductie,voorraad:rVoorraad,b2b:rB2B,winkels:rWinkels})[p]?.();
+}
+
+function rStoreSelector(){
+  const sel=document.getElementById('store-selector');
+  sel.innerHTML='<option value="">— Kies winkel —</option>'+S.winkels.map(w=>`<option value="${w.id}"${S.store===w.id?' selected':''}>${w.naam}</option>`).join('');
+  const w=S.winkels.find(x=>x.id===S.store);
+  document.getElementById('store-badge').textContent=w?w.naam:'Geen winkel';
+  document.getElementById('sidebar-user').textContent=w?w.naam:'BedrijfsSuite';
+}
+function switchStore(){S.store=document.getElementById('store-selector').value||null;save();rStoreSelector();rDash();}
+
+function today(){return new Date().toISOString().split('T')[0];}
+function dstr(d){return d.toISOString().split('T')[0];}
+function fmt(n){return'€'+n.toFixed(2).replace('.',',');}
+function slbl(s){return{pending:'In behandeling',ready:'Klaar',done:'Afgerond',cancelled:'Geannuleerd'}[s]||s;}
+function sbadge(s){const c={pending:'badge-pending',ready:'badge-ready',done:'badge-done',cancelled:'badge-cancelled'}[s]||'badge-ready';return`<span class="badge ${c}">${slbl(s)}</span>`;}
+function notify(msg,type='success'){const el=document.getElementById('notif');el.textContent=msg;el.className=`notif ${type} show`;setTimeout(()=>el.classList.remove('show'),3000);}
+function openModal(id){
+  if(id==='m-order'){oItems=[];rOItems();}
+  if(id==='m-b2border'){document.getElementById('b2bo-klant').innerHTML=S.b2bKlanten.map(k=>`<option value="${k.id}">${k.naam}</option>`).join('');}
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function w7(){const d=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);d.push(dstr(x));}return d;}
+
+// DASHBOARD
+function rDash(){
+  const sid=S.store,t=today(),days=w7();
+  const sv=v=>!sid||v.storeId===sid;
+  const todayOmzet=S.verkopen.filter(v=>sv(v)&&v.datum===t).reduce((s,v)=>s+v.totaal,0);
+  const orders7=S.orders.filter(o=>(!sid||o.storeId===sid)&&days.includes(o.datum)).length;
+  const low=S.products.filter(p=>(!sid||p.storeId===sid)&&p.voorraad<=p.drempel).length;
+  const w=S.winkels.find(x=>x.id===sid);
+  document.getElementById('d-today').textContent=fmt(todayOmzet);
+  document.getElementById('d-orders').textContent=orders7;
+  document.getElementById('d-low').textContent=low;
+  document.getElementById('d-store').textContent=w?w.naam:'Alle winkels';
+  document.getElementById('d-store-sub').textContent=w?w.adres:'';
+  const vk=S.verkopen.filter(sv);
+  const mx=Math.max(1,...days.map(d=>vk.filter(v=>v.datum===d).reduce((s,v)=>s+v.totaal,0)));
+  const dn=['Zo','Ma','Di','Wo','Do','Vr','Za'];
+  document.getElementById('d-chart').innerHTML=days.map(d=>{
+    const o=vk.filter(v=>v.datum===d).reduce((s,v)=>s+v.totaal,0);
+    const h=Math.max(3,Math.round(o/mx*100));
+    return`<div class="chart-bar-wrap"><div class="chart-bar${d===t?' today':''}" style="height:${h}%" title="${fmt(o)}"></div><div class="chart-lbl">${dn[new Date(d+'T12:00:00').getDay()]}</div></div>`;
+  }).join('');
+  const ro=[...S.orders].filter(o=>!sid||o.storeId===sid).slice(-6).reverse();
+  document.getElementById('d-recent').innerHTML=ro.length?ro.map(o=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff06;gap:8px;"><span style="font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.klant}</span>${sbadge(o.status)}<span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);flex-shrink:0;">${fmt(o.bedrag)}</span></div>`).join(''):'<div class="empty-state">Geen orders</div>';
+  const el=document.getElementById('d-all-stores');
+  if(!S.winkels.length){el.innerHTML='<div class="empty-state">Maak eerst een winkel aan via Winkels</div>';return;}
+  el.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr>${['Winkel','Omzet vandaag','7 dagen omzet','Orders (7d)'].map(h=>`<th style="text-align:left;padding:8px 12px;font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);">${h}</th>`).join('')}</tr></thead><tbody>${S.winkels.map(ws=>{
+    const wv=S.verkopen.filter(v=>v.storeId===ws.id);
+    return`<tr><td style="padding:10px 12px;font-weight:500;">${ws.naam}</td><td style="padding:10px 12px;color:var(--green);">${fmt(wv.filter(v=>v.datum===t).reduce((s,v)=>s+v.totaal,0))}</td><td style="padding:10px 12px;">${fmt(wv.filter(v=>days.includes(v.datum)).reduce((s,v)=>s+v.totaal,0))}</td><td style="padding:10px 12px;">${S.orders.filter(o=>o.storeId===ws.id&&days.includes(o.datum)).length}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+// ORDERS
+let oFilter='all',oItems=[];
+function setOF(f,btn){oFilter=f;document.querySelectorAll('.ofilter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');rOrders();}
+function rOrders(){
+  let list=[...S.orders].filter(o=>!S.store||o.storeId===S.store);
+  if(oFilter!=='all')list=list.filter(o=>o.status===oFilter);
+  list.reverse();
+  document.getElementById('orders-body').innerHTML=list.length?list.map(o=>`<tr>
+    <td style="font-family:'DM Mono',monospace;color:var(--muted);">#${String(o.id).slice(-4)}</td>
+    <td style="font-weight:500;">${o.klant}</td>
+    <td style="color:var(--muted);font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.prods}</td>
+    <td style="font-family:'DM Mono',monospace;">${fmt(o.bedrag)}</td>
+    <td>${sbadge(o.status)}</td>
+    <td style="color:var(--muted);font-size:12px;">${o.datum}</td>
+    <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
+      ${o.status==='pending'?`<button class="btn btn-secondary btn-sm" onclick="orderStatus(${o.id},'ready')">Klaar</button>`:''}
+      ${o.status==='ready'?`<button class="btn btn-success btn-sm" onclick="orderStatus(${o.id},'done')">Afronden</button>`:''}
+      <button class="btn btn-secondary btn-sm" onclick="toonBon(${o.id})">🧾</button>
+      <button class="btn btn-danger btn-sm" onclick="delOrder(${o.id})">✕</button>
+    </div></td>
+  </tr>`).join(''):'<tr><td colspan="7" class="empty-state">Geen orders gevonden</td></tr>';
+}
+function rOItems(){
+  const prods=S.products.filter(p=>!S.store||p.storeId===S.store);
+  document.getElementById('o-items').innerHTML=oItems.map((item,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 70px 70px 30px;gap:7px;align-items:end;margin-bottom:7px;">
+      <div class="form-group">${i===0?'<label>Product</label>':''}<select onchange="oItems[${i}].naam=this.options[this.selectedIndex].text.split('(')[0].trim();oItems[${i}].prijs=+(this.options[this.selectedIndex].dataset.p||0)"><option>Kies...</option>${prods.map(p=>`<option value="${p.id}" data-p="${p.prijs}">${p.naam} (${fmt(p.prijs)})</option>`).join('')}</select></div>
+      <div class="form-group">${i===0?'<label>Aantal</label>':''}<input type="number" value="${item.aantal}" min="1" onchange="oItems[${i}].aantal=+this.value"></div>
+      <div class="form-group">${i===0?'<label>Prijs</label>':''}<input type="number" value="${item.prijs}" step="0.01" onchange="oItems[${i}].prijs=+this.value"></div>
+      <button class="btn btn-danger btn-sm" style="${i===0?'margin-top:17px':''}" onclick="oItems.splice(${i},1);rOItems()">✕</button>
+    </div>`).join('');
+}
+function addOrderItem(){oItems.push({naam:'',aantal:1,prijs:0});rOItems();}
+function slaOrderOp(){
+  const klant=document.getElementById('o-klant').value.trim();
+  if(!klant){notify('Vul klantnaam in','error');return;}
+  if(!oItems.length){notify('Voeg minimaal 1 product toe','error');return;}
+  const bedrag=oItems.reduce((s,i)=>s+i.aantal*i.prijs,0);
+  S.orders.push({id:Date.now(),klant,prods:oItems.map(i=>`${i.aantal}× ${i.naam||'?'}`).join(', '),bedrag,status:'pending',datum:today(),storeId:S.store,items:[...oItems]});
+  save();closeModal('m-order');rOrders();notify('Order aangemaakt');
+}
+function orderStatus(id,s){const o=S.orders.find(x=>x.id===id);if(o){o.status=s;save();rOrders();notify('Status bijgewerkt naar: '+slbl(s));}}
+function delOrder(id){if(!confirm('Verwijderen?'))return;S.orders=S.orders.filter(o=>o.id!==id);save();rOrders();}
+function toonBon(id){
+  const o=S.orders.find(x=>x.id===id);
+  const w=S.winkels.find(x=>x.id===o.storeId);
+  document.getElementById('bonnetje-wrap').innerHTML=`<div class="receipt">
+    <div class="receipt-title">${w?w.naam:'BedrijfsSuite'}<br><span style="font-size:9px;color:#666;">${w?w.adres:''}</span></div>
+    <div style="font-size:9px;color:#666;margin-bottom:8px;">Order #${String(o.id).slice(-4)} — ${o.datum}</div>
+    ${(o.items||[]).map(i=>`<div class="receipt-row"><span>${i.aantal}× ${i.naam}</span><span>${fmt(i.aantal*i.prijs)}</span></div>`).join('')}
+    <div class="receipt-row receipt-total"><span>TOTAAL</span><span>${fmt(o.bedrag)}</span></div>
+    <div style="font-size:9px;color:#666;text-align:center;margin-top:10px;">Bedankt!</div>
+  </div>`;
+  openModal('m-bonnetje');
+}
+
+// VERKOOP
+function rVerkoop(){
+  const prods=S.products.filter(p=>!S.store||p.storeId===S.store);
+  document.getElementById('vk-prod').innerHTML='<option value="">— Kies —</option>'+prods.map(p=>`<option value="${p.id}" data-p="${p.prijs}">${p.naam} (${fmt(p.prijs)})</option>`).join('');
+  rVerkoopLijst();
+}
+function vkPrijsUpdate(){
+  const s=document.getElementById('vk-prod');
+  const o=s.options[s.selectedIndex];
+  const std=+(o?.dataset?.p||0);
+  document.getElementById('vk-standaard').value=std||'';
+  document.getElementById('vk-prijs').value='';
+  document.getElementById('vk-korting-lbl').textContent='';
+  document.getElementById('vk-origineel').style.display='none';
+  vkTotalUpdate();
+}
+function vkTotalUpdate(){
+  const a=+document.getElementById('vk-aantal').value||0;
+  const std=+document.getElementById('vk-standaard').value||0;
+  const kortingVal=document.getElementById('vk-prijs').value;
+  const prijs=kortingVal!==''?+kortingVal:std;
+  const totaal=a*prijs;
+  const origTotaal=a*std;
+  document.getElementById('vk-total').textContent=fmt(totaal);
+  const origEl=document.getElementById('vk-origineel');
+  const lblEl=document.getElementById('vk-korting-lbl');
+  if(kortingVal!==''&&std>0&&+kortingVal<std){
+    const besparing=origTotaal-totaal;
+    const pct=Math.round((besparing/origTotaal)*100);
+    origEl.textContent=fmt(origTotaal);
+    origEl.style.display='block';
+    lblEl.textContent='— '+pct+'% korting (besparing '+fmt(besparing)+')';
+  } else {
+    origEl.style.display='none';
+    lblEl.textContent='';
+  }
+}
+function registreerVerkoop(){
+  const sel=document.getElementById('vk-prod');
+  const pid=sel.value,pnaam=sel.options[sel.selectedIndex]?.text?.split('(')[0]?.trim()||'';
+  const aantal=+document.getElementById('vk-aantal').value||1;
+  const std=+document.getElementById('vk-standaard').value||0;
+  const kortingVal=document.getElementById('vk-prijs').value;
+  const prijs=kortingVal!==''?+kortingVal:std;
+  const korting=std>0&&prijs<std?std-prijs:0;
+  if(!pid){notify('Kies een product','error');return;}
+  S.verkopen.push({id:Date.now(),datum:today(),tijd:new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),pid,pnaam,aantal,standaard:std,prijs,korting,totaal:aantal*prijs,betaal:document.getElementById('vk-betaal').value,storeId:S.store});
+  const p=S.products.find(x=>x.id===pid);if(p)p.voorraad=Math.max(0,p.voorraad-aantal);
+  save();rVerkoopLijst();
+  document.getElementById('vk-aantal').value=1;document.getElementById('vk-prijs').value='';document.getElementById('vk-standaard').value='';document.getElementById('vk-total').textContent='€0,00';document.getElementById('vk-korting-lbl').textContent='';document.getElementById('vk-origineel').style.display='none';
+  notify('Verkoop geregistreerd: '+fmt(aantal*prijs));
+}
+function rVerkoopLijst(){
+  const t=today(),sid=S.store;
+  const tv=S.verkopen.filter(v=>v.datum===t&&(!sid||v.storeId===sid));
+  document.getElementById('vk-today').innerHTML=tv.length?[...tv].reverse().slice(0,8).map(v=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff05;font-size:12px;"><span>${v.tijd} · ${v.aantal}× ${v.pnaam}</span><span style="color:var(--green);">${fmt(v.totaal)}</span></div>`).join(''):'<div class="empty-state" style="padding:20px;">Nog geen verkopen vandaag</div>';
+  document.getElementById('vk-daytotal').textContent=fmt(tv.reduce((s,v)=>s+v.totaal,0));
+  const av=[...S.verkopen].filter(v=>!sid||v.storeId===sid).reverse();
+  document.getElementById('vk-body').innerHTML=av.length?av.map(v=>{
+    const heeftKorting=v.korting&&v.korting>0;
+    return `<tr>
+      <td style="color:var(--muted);font-size:12px;">${v.datum} ${v.tijd||''}</td>
+      <td>${v.pnaam}</td>
+      <td>${v.aantal}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--muted);${heeftKorting?'text-decoration:line-through;':''}">
+        ${v.standaard?fmt(v.standaard):'—'}
+      </td>
+      <td style="font-family:'DM Mono',monospace;${heeftKorting?'color:var(--green);':''}">
+        ${heeftKorting?fmt(v.prijs):'—'}
+      </td>
+      <td style="font-size:11px;color:var(--green);">
+        ${heeftKorting?'−'+fmt(v.korting)+' ('+Math.round(v.korting/(v.standaard||1)*100)+'%)':'—'}
+      </td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600;">${fmt(v.totaal)}</td>
+      <td style="color:var(--muted);">${v.betaal}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="8" class="empty-state">Geen verkopen</td></tr>';
+}
+
+// KASSA
+const denoms=[{v:.01,i:'🟤',l:'€0,01'},{v:.02,i:'🟤',l:'€0,02'},{v:.05,i:'🟠',l:'€0,05'},{v:.10,i:'🟡',l:'€0,10'},{v:.20,i:'🟡',l:'€0,20'},{v:.50,i:'🟡',l:'€0,50'},{v:1,i:'🪙',l:'€1'},{v:2,i:'🪙',l:'€2'},{v:5,i:'💵',l:'€5'},{v:10,i:'💵',l:'€10'},{v:20,i:'💵',l:'€20'},{v:50,i:'💵',l:'€50'},{v:100,i:'💵',l:'€100'},{v:200,i:'💵',l:'€200'},{v:500,i:'💵',l:'€500'}];
+function rKassa(){
+  document.getElementById('kassa-grid').innerHTML=denoms.map((d,i)=>`<div class="kassa-cell"><div class="k-icon">${d.i}</div><div class="k-denom">${d.l}</div><input type="number" id="kd${i}" value="0" min="0" oninput="kUpdate()"></div>`).join('');
+  kUpdate();rKassaHist();
+}
+function kGeteld(){return denoms.reduce((s,d,i)=>s+(+document.getElementById('kd'+i)?.value||0)*d.v,0);}
+function kVerwacht(){const t=today(),sid=S.store;return S.verkopen.filter(v=>v.betaal==='Contant'&&v.datum===t&&(!sid||v.storeId===sid)).reduce((s,v)=>s+v.totaal,0);}
+function kTotaalInKassa(){
+  // Sum all contant verkopen ever for this store, minus all cash-outs (kassaLegen saves geteld amount)
+  const sid=S.store;
+  const totaalVerkopen=S.verkopen.filter(v=>v.betaal==='Contant'&&(!sid||v.storeId===sid)).reduce((s,v)=>s+v.totaal,0);
+  // Subtract amounts from kassa-leeg events (stored in kassaHist with geleegd flag)
+  const totaalGeleegd=S.kassaHist.filter(h=>h.geleegd&&(!sid||h.storeId===sid)).reduce((s,h)=>s+h.geteld,0);
+  return Math.max(0, totaalVerkopen - totaalGeleegd);
+}
+function kUpdate(){
+  const g=kGeteld(),e=kVerwacht(),d=g-e;
+  document.getElementById('k-geteld').textContent=fmt(g);
+  document.getElementById('k-verwacht').textContent=fmt(e);
+  const el=document.getElementById('k-diff');
+  el.textContent=(d>=0?'+':'')+fmt(d);
+  el.style.color=Math.abs(d)<0.5?'var(--green)':d<0?'var(--red)':'var(--orange)';
+  document.getElementById('k-totaal').textContent=fmt(kTotaalInKassa());
+}
+function kassaOpslaan(){
+  const g=kGeteld(),e=kVerwacht(),d=g-e;
+  S.kassaHist.push({id:Date.now(),datum:today(),tijd:new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),geteld:g,verwacht:e,diff:d,storeId:S.store});
+  save();rKassaHist();notify('Kassa opgeslagen');
+}
+function kassaReset(){denoms.forEach((_,i)=>{const el=document.getElementById('kd'+i);if(el)el.value=0;});kUpdate();}
+function kassaLegen(){
+  if(!confirm('Kassa legen?'))return;
+  const g=kGeteld(),e=kVerwacht(),d=g-e;
+  S.kassaHist.push({id:Date.now(),datum:today(),tijd:new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),geteld:g,verwacht:e,diff:d,storeId:S.store,geleegd:true});
+  save();kassaReset();rKassaHist();notify('Kassa geleegd en opgeslagen');
+}
+function rKassaHist(){
+  const h=[...S.kassaHist].reverse().slice(0,12);
+  document.getElementById('kassa-hist').innerHTML=h.length?h.map(x=>`<div style="padding:9px 0;border-bottom:1px solid #ffffff05;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:12px;font-weight:500;">${x.datum} ${x.tijd}</span><span style="font-size:12px;color:${Math.abs(x.diff)<0.5?'var(--green)':x.diff<0?'var(--red)':'var(--orange)'};">${x.diff>=0?'+':''}${fmt(x.diff)}</span></div>
+    <div style="font-size:11px;color:var(--muted);">Geteld: ${fmt(x.geteld)} · Verwacht: ${fmt(x.verwacht)}</div>
+  </div>`).join(''):'<div class="empty-state">Geen tellingen</div>';
+}
+
+// PRODUCTIE
+function rProductie(){
+  document.getElementById('pr-prod').innerHTML='<option value="">— Kies —</option>'+S.products.filter(p=>!S.store||p.storeId===S.store).map(p=>`<option value="${p.id}">${p.naam}</option>`).join('');
+  rProductieLijst();
+}
+function registreerProductie(){
+  const sel=document.getElementById('pr-prod');
+  const pid=sel.value,pnaam=sel.options[sel.selectedIndex]?.text||'';
+  const aantal=+document.getElementById('pr-aantal').value||1;
+  if(!pid){notify('Kies een product','error');return;}
+  S.productie.push({id:Date.now(),datum:today(),tijd:new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}),pid,pnaam,aantal,notitie:document.getElementById('pr-notitie').value,storeId:S.store});
+  const p=S.products.find(x=>x.id===pid);if(p)p.voorraad+=aantal;
+  save();rProductieLijst();
+  document.getElementById('pr-aantal').value=1;document.getElementById('pr-notitie').value='';
+  notify(`+${aantal} ${pnaam} geproduceerd`);
+}
+function rProductieLijst(){
+  const t=today(),sid=S.store;
+  const tp=S.productie.filter(p=>p.datum===t&&(!sid||p.storeId===sid));
+  document.getElementById('pr-today').innerHTML=tp.length?[...tp].reverse().map(p=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff05;font-size:12px;"><span>${p.tijd} · ${p.pnaam}</span><span style="color:var(--green);">+${p.aantal}</span></div>`).join(''):'<div class="empty-state" style="padding:20px;">Nog niets vandaag</div>';
+  document.getElementById('pr-body').innerHTML=[...S.productie].filter(p=>!sid||p.storeId===sid).reverse().map(p=>`<tr><td style="color:var(--muted);font-size:12px;">${p.datum}</td><td>${p.pnaam}</td><td style="color:var(--green);">+${p.aantal}</td><td style="color:var(--muted);">${p.notitie||'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty-state">Geen productie</td></tr>';
+}
+
+// VOORRAAD
+function rVoorraad(){
+  const prods=S.products.filter(p=>!S.store||p.storeId===S.store);
+  document.getElementById('vrd-body').innerHTML=prods.length?prods.map(p=>{
+    const pct=Math.min(100,Math.round(p.voorraad/Math.max(p.drempel*3,1)*100));
+    const low=p.voorraad<=p.drempel;
+    const inkoop=p.inkoop||0;
+    const marge=p.prijs-inkoop;
+    const margePct=inkoop>0?Math.round((marge/inkoop)*100):0;
+    const margeKleur=marge>0?'var(--green)':marge<0?'var(--red)':'var(--muted)';
+    return`<tr>
+      <td style="font-weight:500;">${p.naam}</td><td style="color:var(--muted);">${p.categorie}</td>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="progress-wrap" style="width:70px;"><div class="progress-fill" style="width:${pct}%;background:${low?'var(--red)':'var(--green)'}"></div></div><span style="font-family:'DM Mono',monospace;font-size:12px;">${p.voorraad} ${p.eenheid}</span></div></td>
+      <td style="color:var(--muted);font-size:12px;">${p.drempel} ${p.eenheid}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--muted);">${fmt(inkoop)}</td>
+      <td style="font-family:'DM Mono',monospace;">${fmt(p.prijs)}</td>
+      <td style="font-family:'DM Mono',monospace;color:${margeKleur};">${fmt(marge)}<span style="font-size:10px;margin-left:4px;opacity:0.7;">${inkoop>0?'('+margePct+'%)':''}</span></td>
+      <td>${low?'<span class="badge badge-low">⚠ Laag</span>':'<span class="badge badge-ok">✓ OK</span>'}</td>
+      <td><div style="display:flex;gap:4px;"><button class="btn btn-secondary btn-sm" onclick="openVrdEdit('${p.id}')">Aanpassen</button><button class="btn btn-danger btn-sm" onclick="delProduct('${p.id}')">✕</button></div></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9" class="empty-state">Nog geen producten — klik op + Nieuw product</td></tr>';
+}
+function slaProductOp(){
+  const naam=document.getElementById('p-naam').value.trim();
+  if(!naam){notify('Vul naam in','error');return;}
+  S.products.push({id:String(Date.now()),naam,categorie:document.getElementById('p-cat').value,eenheid:document.getElementById('p-eenheid').value,voorraad:+document.getElementById('p-stock').value||0,drempel:+document.getElementById('p-drempel').value||5,inkoop:+document.getElementById('p-inkoop').value||0,prijs:+document.getElementById('p-prijs').value||0,storeId:S.store});
+  save();closeModal('m-product');rVoorraad();rVerkoop();rProductie();notify('Product toegevoegd');
+}
+function openVrdEdit(id){
+  const p=S.products.find(x=>x.id===id);
+  document.getElementById('ve-id').value=id;document.getElementById('ve-naam').value=p.naam;document.getElementById('ve-huidig').value=p.voorraad;document.getElementById('ve-nieuw').value=p.voorraad;
+  openModal('m-vrd-edit');
+}
+function slaVrdOp(){
+  const p=S.products.find(x=>x.id===document.getElementById('ve-id').value);
+  if(p){p.voorraad=+document.getElementById('ve-nieuw').value||0;save();}
+  closeModal('m-vrd-edit');rVoorraad();notify('Voorraad bijgewerkt');
+}
+function delProduct(id){if(!confirm('Product verwijderen?'))return;S.products=S.products.filter(p=>p.id!==id);save();rVoorraad();}
+
+// B2B
+function rB2B(){
+  document.getElementById('b2b-body').innerHTML=S.b2bKlanten.length?S.b2bKlanten.map(k=>{
+    const ytd=S.b2bOrders.filter(o=>o.klantId===k.id&&o.datum.startsWith(new Date().getFullYear())).reduce((s,o)=>s+o.bedrag,0);
+    return`<tr><td style="font-weight:500;">${k.naam}</td><td style="font-family:'DM Mono',monospace;color:var(--muted);">${k.kvk}</td><td>${k.contact}</td><td style="color:var(--muted);">${k.email}</td><td><span class="badge badge-ready">${k.type}</span></td><td style="color:var(--green);font-family:'DM Mono',monospace;">${fmt(ytd)}</td><td><button class="btn btn-danger btn-sm" onclick="delB2B('${k.id}')">✕</button></td></tr>`;
+  }).join(''):'<tr><td colspan="7" class="empty-state">Nog geen B2B klanten</td></tr>';
+  document.getElementById('b2border-body').innerHTML=[...S.b2bOrders].reverse().map(o=>{
+    const k=S.b2bKlanten.find(x=>x.id===o.klantId);
+    return`<tr><td style="font-family:'DM Mono',monospace;color:var(--muted);">#${String(o.id).slice(-4)}</td><td style="font-weight:500;">${k?k.naam:'?'}</td><td style="color:var(--muted);font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.prods}</td><td style="font-family:'DM Mono',monospace;">${fmt(o.bedrag)}</td><td>${sbadge(o.status)}</td><td style="color:var(--muted);">${o.datum}</td></tr>`;
+  }).join('')||'<tr><td colspan="6" class="empty-state">Geen B2B orders</td></tr>';
+}
+function slaB2BOp(){
+  const naam=document.getElementById('b-naam').value.trim();
+  if(!naam){notify('Vul bedrijfsnaam in','error');return;}
+  S.b2bKlanten.push({id:String(Date.now()),naam,kvk:document.getElementById('b-kvk').value,type:document.getElementById('b-type').value,contact:document.getElementById('b-contact').value,email:document.getElementById('b-email').value,tel:document.getElementById('b-tel').value});
+  save();closeModal('m-b2b');rB2B();notify('B2B klant toegevoegd');
+}
+function delB2B(id){if(!confirm('Klant verwijderen?'))return;S.b2bKlanten=S.b2bKlanten.filter(k=>k.id!==id);save();rB2B();}
+function slaB2BOrderOp(){
+  const klantId=document.getElementById('b2bo-klant').value;
+  const prods=document.getElementById('b2bo-prod').value;
+  if(!klantId||!prods){notify('Vul alle velden in','error');return;}
+  S.b2bOrders.push({id:Date.now(),klantId,prods,bedrag:+document.getElementById('b2bo-bedrag').value||0,status:document.getElementById('b2bo-status').value,datum:today(),storeId:S.store});
+  save();closeModal('m-b2border');rB2B();notify('B2B order aangemaakt');
+}
+
+// WINKELS
+function rWinkels(){
+  const el=document.getElementById('winkels-grid');
+  if(!S.winkels.length){el.innerHTML='<div class="empty-state" style="grid-column:1/-1;">Nog geen winkels — klik op + Nieuwe winkel</div>';return;}
+  el.innerHTML=S.winkels.map(w=>{
+    const omzet=S.verkopen.filter(v=>v.storeId===w.id).reduce((s,v)=>s+v.totaal,0);
+    const orders=S.orders.filter(o=>o.storeId===w.id).length;
+    const active=S.store===w.id;
+    return`<div class="card" style="${active?'border-color:var(--accent);':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+        <div><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">${w.naam}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${w.adres}</div></div>
+        ${active?'<span class="badge badge-ok">Actief</span>':''}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="background:var(--surface2);padding:10px;border-radius:6px;border:1px solid var(--border);"><div style="font-size:10px;color:var(--muted);margin-bottom:3px;">Totale omzet</div><div style="font-family:'Syne',sans-serif;font-weight:700;">${fmt(omzet)}</div></div>
+        <div style="background:var(--surface2);padding:10px;border-radius:6px;border:1px solid var(--border);"><div style="font-size:10px;color:var(--muted);margin-bottom:3px;">Orders</div><div style="font-family:'Syne',sans-serif;font-weight:700;">${orders}</div></div>
+      </div>
+      <div style="display:flex;gap:7px;">
+        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="selectStore('${w.id}')">Activeer</button>
+        <button class="btn btn-danger btn-sm" onclick="delWinkel('${w.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function slaWinkelOp(){
+  const naam=document.getElementById('w-naam').value.trim();
+  if(!naam){notify('Vul winkelnaam in','error');return;}
+  const w={id:String(Date.now()),naam,adres:document.getElementById('w-adres').value,omschr:document.getElementById('w-omschr').value};
+  S.winkels.push(w);if(!S.store)S.store=w.id;
+  save();closeModal('m-winkel');rWinkels();rStoreSelector();notify('Winkel aangemaakt: '+naam);
+}
+function selectStore(id){S.store=id;save();rStoreSelector();rWinkels();notify('Winkel geselecteerd');}
+function delWinkel(id){if(!confirm('Winkel verwijderen?'))return;S.winkels=S.winkels.filter(w=>w.id!==id);if(S.store===id)S.store=null;save();rWinkels();rStoreSelector();}
+
+rStoreSelector();
+rDash();
+</script>
+</body>
+</html>
